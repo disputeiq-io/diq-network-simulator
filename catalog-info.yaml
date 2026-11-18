@@ -1,0 +1,10 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: diq-network-simulator
+  description: Simulated card-network feed intentionally emitting retries and duplicates
+spec:
+  type: service
+  lifecycle: experimental
+  owner: platform-team
+  system: disputeiq
