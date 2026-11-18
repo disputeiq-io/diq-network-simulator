@@ -29,3 +29,6 @@ management:
 diq:
   service:
     environment: local
+  simulator:
+    gateway-url: ${DIQ_GATEWAY_URL:http://localhost:8080}
+    bearer-token: ${DIQ_SIMULATOR_TOKEN:dev-token-simulator}
