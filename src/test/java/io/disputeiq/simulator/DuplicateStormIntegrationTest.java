@@ -69,17 +69,14 @@ class DuplicateStormIntegrationTest {
                             GATEWAY_IDEMPOTENCY.tryClaim(
                                     SIMULATOR_TENANT, key, fp, Duration.ofSeconds(30));
 
+                    int status;
                     String responseBody;
                     if (claim instanceof IdempotencyStore.Replay replay) {
+                        status = 201;
                         responseBody = replay.record().responseBody();
                     } else if (claim instanceof IdempotencyStore.InFlight) {
-                        // Simulate layer-2 service DB idempotent lookup during concurrent race.
-                        JsonNode json = MAPPER.readTree(rawBody);
-                        String extRef = json.path("externalReference").asText();
-                        String caseId =
-                                PERSISTED_CASES.computeIfAbsent(
-                                        extRef, ignored -> UUID.randomUUID().toString());
-                        responseBody = "{\"id\":\"" + caseId + "\",\"state\":\"FILED\"}";
+                        status = 409;
+                        responseBody = "{\"title\":\"Request In Progress\"}";
                     } else {
                         JsonNode json = MAPPER.readTree(rawBody);
                         String extRef = json.path("externalReference").asText();
@@ -87,6 +84,7 @@ class DuplicateStormIntegrationTest {
                                 PERSISTED_CASES.computeIfAbsent(
                                         extRef, ignored -> UUID.randomUUID().toString());
                         responseBody = "{\"id\":\"" + caseId + "\",\"state\":\"FILED\"}";
+                        status = 201;
                         GATEWAY_IDEMPOTENCY.complete(
                                 SIMULATOR_TENANT,
                                 key,
@@ -97,7 +95,7 @@ class DuplicateStormIntegrationTest {
 
                     byte[] bytes = responseBody.getBytes(StandardCharsets.UTF_8);
                     exchange.getResponseHeaders().add("Content-Type", "application/json");
-                    exchange.sendResponseHeaders(201, bytes.length);
+                    exchange.sendResponseHeaders(status, bytes.length);
                     try (OutputStream os = exchange.getResponseBody()) {
                         os.write(bytes);
                     }
