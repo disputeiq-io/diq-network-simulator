@@ -5,6 +5,6 @@
 - **Backing Store**: In-memory
 - **Publishes**: None (calls diq-gateway)
 - **Consumes**: dispute.case.decided.v1
-- **Verification**: `.\mvnw.cmd verify`
+- **Verification**: `.\gradlew.bat check`
 
 Follow `.agents/skills/disputeiq-engineering/SKILL.md`.

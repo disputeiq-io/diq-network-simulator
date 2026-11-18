@@ -8,5 +8,5 @@ Simulated card-network feed intentionally emitting retries and duplicates
 ## Verify
 
 ```powershell
-.\mvnw.cmd verify
+.\gradlew.bat check
 ```
