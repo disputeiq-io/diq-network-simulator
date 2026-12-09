@@ -13,3 +13,16 @@ Card-network feed chaos simulator running concurrent duplicate delivery storms o
 Set-Location D:\Projects\disputeiq\diq-network-simulator
 .\gradlew.bat check --no-daemon
 ```
+
+## Helm Chart
+
+The `chart/` directory packages `diq-network-simulator` on top of the shared `diq-helm-library` chart (`ServiceAccount`, restricted PSS `Deployment`, `ClusterIP` `Service` on port `8087`, optional `PodDisruptionBudget`, and Istio `AuthorizationPolicy` allowing `cluster.local/ns/diq-apps/sa/diq-gateway`).
+
+Configure downstream gateway connectivity via chart `env` overrides (`DIQ_GATEWAY_URL`, `DIQ_SIMULATOR_TOKEN`) when deploying outside local defaults.
+
+```powershell
+Set-Location D:\Projects\disputeiq\diq-network-simulator
+helm dependency update chart
+helm lint chart
+helm template diq-network-simulator chart
+```
